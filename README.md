@@ -54,3 +54,20 @@ Now, the shell will use standard input, output, and error file descriptors (0, 1
 To achieve this, we use the `sys_dup2` syscall to duplicate our socket file descriptor to the standard file descriptors.
 
 Last but not least, we use the `sys_execve` syscall to execute a shell (`/bin/sh`) with the socket file descriptor as its standard input/output/error.
+
+## Obfuscation
+
+To make our reverse shell more difficult to detect, we can encrypt our shellcode using a simple XOR cipher. The shellcode then gets decrypted at runtime, making it harder for static analysis tools to identify it as malicious.
+
+We can implement this by defining a key and using it to XOR each byte of the shellcode. At runtime, we would first decrypt the shellcode before executing it.
+I created a simple Python script `obfuscater.py` that reads a binary file to extract the shellcode bytes and then applies the XOR encryption.
+1. Run `objcopy -O binary -j .text reverse_shell reverse_shell.bin` to extract the shellcode into a binary file.
+2. Edit the `obfuscater.py` script to set your desired XOR key and input file.
+3. Run the `obfuscater.py` script to generate the obfuscated shellcode.
+4. Edit the `reverse_shell.asm` file to include the obfuscated shellcode and change the `PAYLOAD_LEN` and `XOR_KEY` constants accordingly.
+
+The obfuscated shellcode it self is position independent and can be used in the same way as the original shellcode.
+
+## Explanation
+
+The `obfuscated_shell.asm` file implements the `mmap` syscall to allocate memory for the obfuscated shellcode. Second, it uses a loop to decrypt the shellcode in place using the XOR key defined in the `XOR_KEY` constant. Finally, it jumps to the decrypted shellcode to execute it.
